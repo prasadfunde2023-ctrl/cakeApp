@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Crumb &amp; Cream — Patisserie Owner Studio</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="studio-backdrop">
+    <main class="phone-chassis" aria-label="Patisserie Owner Mobile App">
+      <div class="phone-screen">
+        <!-- Realistic Status Bar & Dynamic Island -->
+        <header class="phone-statusbar">
+          <span class="status-time" id="statusClock">1:28</span>
+          <div class="dynamic-island" aria-hidden="true">
+            <span class="island-camera"></span>
+          </div>
+          <div class="status-indicators" aria-hidden="true">
+            <span class="status-5g">5G</span>
+            <svg class="status-battery" viewBox="0 0 24 12" width="22" height="11">
+              <rect x="0.75" y="0.75" width="19.5" height="10.5" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+              <rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="currentColor"/>
+              <rect x="21.2" y="3.8" width="2" height="4.4" rx="0.9" fill="currentColor"/>
+            </svg>
+          </div>
+        </header>
+
+        <!-- Persistent Brand Top Bar -->
+        <div class="app-topbar">
+          <button type="button" class="brand-cluster" id="openSettingsBtn" title="Shop Settings & Database Status">
+            <div class="brand-avatar">
+              <img src="/static/img/cakes/custom-celebration.svg" alt="Crumb & Cream logo" />
+            </div>
+            <div class="brand-text">
+              <div class="brand-title-row">
+                <h1 id="shopNameHeading">Crumb &amp; Cream</h1>
+                <span class="db-dot" id="dbStatusDot" title="Database connected"></span>
+              </div>
+              <p class="brand-subtitle" id="brandSubtitle">Owner Studio • Live Ledger</p>
+            </div>
+          </button>
+          <div class="topbar-actions">
+            <button type="button" class="topbar-icon-btn lang-pill-btn" id="langToggleBtn" title="Switch English / मराठी" aria-label="Toggle language">
+              <span id="langToggleLabel">मरा</span>
+            </button>
+            <button type="button" class="topbar-icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Mode" aria-label="Toggle dark mode">
+              <svg id="themeMoonIcon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <svg id="themeSunIcon" class="hidden" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </button>
+            <button type="button" class="reset-pill-btn" id="resetDemoBtn" title="Reset sample bakery data">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span data-i18n="reset_btn">Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Offline / DB Unconfigured Banner -->
+        <div class="connection-banner hidden" id="connectionBanner" role="alert">
+          <div class="connection-banner-text">
+            <strong id="connectionTitle">Database Offline</strong>
+            <span id="connectionMessage">Unable to reach the persistent database.</span>
+          </div>
+          <button type="button" class="banner-retry-btn" id="retryConnectBtn">Retry</button>
+        </div>
+
+        <!-- Scrollable App Viewport -->
+        <div class="app-scroll-area" id="appScrollArea">
+          <!-- TAB 1: CATALOG -->
+          <section class="tab-view active" id="view-catalog" aria-labelledby="tab-catalog">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-title" data-i18n="menu_title">Patisserie Menu</h2>
+                <p class="section-subtitle" id="catalogCountLabel">Loading bakery catalog...</p>
+              </div>
+              <button type="button" class="btn-berry-pill" id="openAddCakeBtn" data-i18n="add_cake">+ Add Cake</button>
+            </div>
+
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                type="search"
+                id="catalogSearchInput"
+                placeholder="Search cakes, flavors, pastries..."
+                data-i18n-placeholder="search_placeholder"
+                autocomplete="off"
+              />
+              <button type="button" class="search-clear hidden" id="clearCatalogSearch" aria-label="Clear search">&times;</button>
+            </div>
+
+            <div class="pill-filter-row" id="catalogFilterPills" role="tablist" aria-label="Filter catalog by category">
+              <button type="button" class="filter-pill active" data-category="All" data-i18n="filter_all">All</button>
+              <button type="button" class="filter-pill" data-category="Cakes" data-i18n="filter_cakes">Cakes</button>
+              <button type="button" class="filter-pill" data-category="Pastries" data-i18n="filter_pastries">Pastries</button>
+              <button type="button" class="filter-pill" data-category="Cupcakes" data-i18n="filter_cupcakes">Cupcakes</button>
+              <button type="button" class="filter-pill" data-category="Custom" data-i18n="filter_custom">Custom</button>
+              <button type="button" class="filter-pill" data-category="Low Stock" data-i18n="filter_low_stock">Low Stock</button>
+            </div>
+
+            <div class="catalog-list" id="catalogList">
+              <!-- Populated dynamically with skeleton or cake cards -->
+            </div>
+          </section>
+
+          <!-- TAB 2: LOG SALE -->
+          <section class="tab-view" id="view-sales" aria-labelledby="tab-sales">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-title" data-i18n="quick_sale_title">Quick Sale Entry</h2>
+                <p class="section-subtitle" data-i18n="quick_sale_sub">Log counter orders &amp; update stock live</p>
+              </div>
+            </div>
+
+            <form class="pastry-card sale-entry-card" id="saleEntryForm" novalidate>
+              <div class="form-group">
+                <div class="label-row">
+                  <label data-i18n="select_item">Select Cake / Bakery Item</label>
+                  <span class="micro-hint" id="selectedCakeStockHint">Tap an item</span>
+                </div>
+                <div class="sale-picker-strip" id="saleCakePicker"></div>
+              </div>
+
+              <div class="sale-controls-grid">
+                <div class="form-group">
+                  <label for="saleQtyInput" data-i18n="quantity">Quantity</label>
+                  <div class="qty-stepper">
+                    <button type="button" class="stepper-btn" id="qtyMinusBtn" aria-label="Decrease quantity">&minus;</button>
+                    <input type="number" id="saleQtyInput" min="1" max="500" value="1" required />
+                    <button type="button" class="stepper-btn" id="qtyPlusBtn" aria-label="Increase quantity">+</button>
+                  </div>
+                  <div class="quick-chip-row">
+                    <button type="button" class="mini-chip" data-qty="1">1</button>
+                    <button type="button" class="mini-chip" data-qty="2">2</button>
+                    <button type="button" class="mini-chip" data-qty="4">4</button>
+                    <button type="button" class="mini-chip" data-qty="6">6</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="saleUnitPriceInput"><span data-i18n="unit_price">Unit Price</span> (<span class="currency-sym">₹</span>)</label>
+                    <button type="button" class="link-mini-btn" id="resetUnitPriceBtn" data-i18n="reset_btn">Reset</button>
+                  </div>
+                  <input type="number" id="saleUnitPriceInput" min="0" step="0.01" required />
+                  <p class="field-subnote" id="saleCostNote">Unit cost: ₹0</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="saleTimestampInput" data-i18n="sale_timestamp">Sale Timestamp</label>
+                  <button type="button" class="link-mini-btn" id="setNowTimeBtn" data-i18n="set_now">Set Now</button>
+                </div>
+                <div class="time-slot-pills" id="timeSlotPills">
+                  <button type="button" class="slot-pill active" data-slot="now" data-i18n="slot_now">Now</button>
+                  <button type="button" class="slot-pill" data-slot="09:30">9:30 AM</button>
+                  <button type="button" class="slot-pill" data-slot="12:30">12:30 PM</button>
+                  <button type="button" class="slot-pill" data-slot="15:30">3:30 PM</button>
+                  <button type="button" class="slot-pill" data-slot="18:30">6:30 PM</button>
+                  <button type="button" class="slot-pill" data-slot="20:30">8:30 PM</button>
+                </div>
+                <input type="datetime-local" id="saleTimestampInput" class="mt-6" required />
+              </div>
+
+              <!-- Live Profit Preview -->
+              <div class="profit-preview-box" id="saleProfitPreview">
+                <div>
+                  <span class="preview-label" data-i18n="revenue">Revenue</span>
+                  <strong id="previewRevenue">₹0</strong>
+                </div>
+                <div>
+                  <span class="preview-label" data-i18n="cost">Cost</span>
+                  <strong id="previewCost">₹0</strong>
+                </div>
+                <div>
+                  <span class="preview-label" data-i18n="net_profit">Net Profit</span>
+                  <strong id="previewProfit" class="profit-pos">+₹0</strong>
+                </div>
+              </div>
+
+              <p class="form-error hidden" id="saleFormError"></p>
+
+              <button type="submit" class="btn-berry-full" id="submitSaleBtn">
+                Log Sale &bull; ₹0
+              </button>
+            </form>
+
+            <div class="subsection-header">
+              <h3 data-i18n="today_sales_log">Today&rsquo;s Sales Log</h3>
+              <span class="micro-pill" id="todayLogCountBadge">0 entries</span>
+            </div>
+            <div class="sales-feed-list" id="todaySalesFeed"></div>
+          </section>
+
+          <!-- TAB 3: TODAY & INSIGHTS -->
+          <section class="tab-view" id="view-today" aria-labelledby="tab-today">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-title" data-i18n="eod_summary">End-of-Day Summary</h2>
+                <p class="section-subtitle" id="todayDateLabel">Live Profit &amp; Loss</p>
+              </div>
+              <button type="button" class="edit-pill-btn" id="todaySettingsBtn" data-i18n="settings">Settings</button>
+            </div>
+
+            <div class="hero-pnl-card" id="todayHeroCard">
+              <div class="hero-top-row">
+                <div>
+                  <span class="hero-kicker" data-i18n="today_net_pnl">Today&rsquo;s Net Profit / Loss</span>
+                  <div class="hero-profit-value" id="todayNetProfit">₹0</div>
+                </div>
+                <span class="hero-margin-badge" id="todayMarginBadge">0% margin</span>
+              </div>
+              <div class="hero-metrics-grid">
+                <div class="hero-metric">
+                  <span data-i18n="revenue">Revenue</span>
+                  <strong id="todayRevenue">₹0</strong>
+                </div>
+                <div class="hero-metric">
+                  <span data-i18n="prod_cost">Prod. Cost</span>
+                  <strong id="todayCost">₹0</strong>
+                </div>
+                <div class="hero-metric">
+                  <span data-i18n="sold">Sold</span>
+                  <strong id="todayUnits">0 pcs</strong>
+                </div>
+              </div>
+              <div class="target-progress-wrap">
+                <div class="target-progress-labels">
+                  <span data-i18n="daily_goal">Daily Revenue Goal</span>
+                  <span id="todayGoalText">₹0 / ₹8,500</span>
+                </div>
+                <div class="target-track">
+                  <div class="target-fill" id="todayGoalBar" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="performers-grid">
+              <div class="pastry-card performer-card">
+                <span class="performer-tag tag-berry" data-i18n="top_selling">Top Selling</span>
+                <div class="performer-body" id="topSellingCard">
+                  <strong>&mdash;</strong>
+                  <span>No sales today</span>
+                </div>
+              </div>
+              <div class="pastry-card performer-card">
+                <span class="performer-tag tag-mint" data-i18n="highest_profit">Highest Profit</span>
+                <div class="performer-body" id="highestProfitCard">
+                  <strong>&mdash;</strong>
+                  <span>No sales today</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="subsection-header">
+              <h3 data-i18n="smart_insights">Smart Bakery Insights</h3>
+              <span class="micro-pill" data-i18n="auto_updated">Auto-updated</span>
+            </div>
+            <div class="recommendations-list" id="recommendationsList"></div>
+
+            <div class="subsection-header">
+              <h3 data-i18n="daily_prep_title">Daily Prep &amp; Low Stock</h3>
+              <span class="micro-pill" id="prepAlertCount">0 alerts</span>
+            </div>
+            <div class="prep-list" id="prepList"></div>
+          </section>
+
+          <!-- TAB 4: ANALYTICS & HISTORY -->
+          <section class="tab-view" id="view-analytics" aria-labelledby="tab-analytics">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-title" data-i18n="analytics_title">Bakery Analytics</h2>
+                <p class="section-subtitle" data-i18n="analytics_sub">Performance, peak hours &amp; ledger</p>
+              </div>
+            </div>
+
+            <div class="period-segmented" id="periodSwitcher" role="tablist" aria-label="Analytics time period">
+              <button type="button" class="period-btn active" data-period="daily" data-i18n="period_daily">Daily</button>
+              <button type="button" class="period-btn" data-period="weekly" data-i18n="period_weekly">Weekly</button>
+              <button type="button" class="period-btn" data-period="monthly" data-i18n="period_monthly">Monthly</button>
+            </div>
+
+            <div class="analytics-kpi-grid">
+              <div class="pastry-card kpi-mini">
+                <span data-i18n="total_revenue">Total Revenue</span>
+                <strong id="anaRevenue">₹0</strong>
+              </div>
+              <div class="pastry-card kpi-mini">
+                <span data-i18n="net_profit">Net Profit</span>
+                <strong id="anaProfit">₹0</strong>
+              </div>
+              <div class="pastry-card kpi-mini">
+                <span data-i18n="total_cost">Total Cost</span>
+                <strong id="anaCost">₹0</strong>
+              </div>
+              <div class="pastry-card kpi-mini">
+                <span data-i18n="most_sold">Most Sold</span>
+                <strong id="anaMostSold" class="kpi-text-clip">&mdash;</strong>
+              </div>
+            </div>
+
+            <div class="pastry-card chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h3 data-i18n="trend_title">Profit &amp; Revenue Trend</h3>
+                  <p id="trendChartSubtitle">Today by hour</p>
+                </div>
+                <div class="chart-legend">
+                  <span><i class="dot-caramel"></i><span data-i18n="legend_rev">Rev</span></span>
+                  <span><i class="dot-berry"></i><span data-i18n="legend_profit">Profit</span></span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" id="trendChartWrap"></div>
+            </div>
+
+            <div class="pastry-card chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h3 data-i18n="cake_vs_cake">Cake vs. Cake</h3>
+                  <p data-i18n="compare_sub">Compare winners &amp; margins</p>
+                </div>
+                <div class="mini-toggle" id="cakeChartMetricToggle">
+                  <button type="button" class="mini-toggle-btn active" data-metric="revenue" data-i18n="revenue">Revenue</button>
+                  <button type="button" class="mini-toggle-btn" data-metric="units" data-i18n="units">Units</button>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" id="cakeComparisonWrap"></div>
+            </div>
+
+            <div class="pastry-card chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h3 data-i18n="peak_hours_title">Peak Rush Hours</h3>
+                  <p data-i18n="peak_hours_sub">Units sold by time of day</p>
+                </div>
+                <span class="micro-pill" id="peakHourBadge">&mdash;</span>
+              </div>
+              <div class="chart-canvas-wrap" id="peakHoursChartWrap"></div>
+            </div>
+
+            <div class="subsection-header">
+              <h3 data-i18n="sales_history">Sales History</h3>
+              <span class="micro-pill" id="historyCountBadge">0 records</span>
+            </div>
+            <div class="sales-feed-list" id="historySalesFeed"></div>
+          </section>
+        </div>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="bottom-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-item active" data-tab="catalog" id="tab-catalog">
+            <span class="nav-icon-pill">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Z" />
+                <path d="M5 11c0-2.5 2-4 3.5-4 1.5 0 2.5 1 3.5 1s2-1 3.5-1C17 7 19 8.5 19 11" />
+                <path d="M12 3v3" />
+              </svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_catalog">Catalog</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="sales" id="tab-sales">
+            <span class="nav-icon-pill">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3h12l1 18-3-2-2 2-2-2-2 2-2-2-3 2Z" />
+                <path d="M9 8h6M9 12h6M9 16h3" />
+              </svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_sales">Log Sale</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="today" id="tab-today">
+            <span class="nav-icon-pill">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2Z" />
+                <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9Z" />
+              </svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_today">Today</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="analytics" id="tab-analytics">
+            <span class="nav-icon-pill">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 20V10" />
+                <path d="M10 20V4" />
+                <path d="M16 20v-7" />
+                <path d="M21 20H3" />
+              </svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_analytics">Analytics</span>
+          </button>
+        </nav>
+
+        <!-- Home Gesture Bar -->
+        <div class="home-indicator-wrap" aria-hidden="true">
+          <div class="home-indicator"></div>
+        </div>
+
+        <!-- Toast Notification with Optional Undo -->
+        <div class="toast-bar hidden" id="toastBar" role="status" aria-live="polite">
+          <span id="toastMessage">Saved</span>
+          <button type="button" class="toast-undo-btn hidden" id="toastUndoBtn">Undo</button>
+        </div>
+
+        <!-- Add / Edit Cake Sheet Modal (contained inside phone viewport) -->
+        <div class="sheet-backdrop hidden" id="cakeModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="cakeModalTitle">
+          <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <h3 id="cakeModalTitle">Add New Cake</h3>
+              <button type="button" class="sheet-close-btn" id="closeCakeModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="cakeForm" class="sheet-form" novalidate>
+              <input type="hidden" id="cakeIdInput" />
+
+              <div class="image-upload-row">
+                <div class="image-preview-box">
+                  <img id="cakeImagePreview" src="/static/img/cakes/fallback-pastry.svg" alt="Cake preview" />
+                </div>
+                <div class="image-inputs-col">
+                  <label class="upload-file-btn">
+                    <input type="file" id="cakeImageFileInput" accept="image/*" hidden />
+                    <span id="uploadBtnLabel" data-i18n="upload_photo">Upload Photo</span>
+                  </label>
+                  <input type="url" id="cakeImageUrlInput" placeholder="Or paste image URL..." data-i18n-placeholder="paste_url" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cakeNameInput" data-i18n="item_name_req">Item Name *</label>
+                <input type="text" id="cakeNameInput" placeholder="e.g., Belgian Dark Truffle Pastry" maxlength="80" required />
+              </div>
+
+              <div class="two-col-fields">
+                <div class="form-group">
+                  <label for="cakeCategoryInput" data-i18n="category">Category</label>
+                  <select id="cakeCategoryInput">
+                    <option value="Cakes" data-i18n="filter_cakes">Cakes</option>
+                    <option value="Pastries" data-i18n="filter_pastries">Pastries</option>
+                    <option value="Cupcakes" data-i18n="filter_cupcakes">Cupcakes</option>
+                    <option value="Custom" data-i18n="filter_custom">Custom</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="cakeStockInput" data-i18n="stock_qty">Stock Qty</label>
+                  <input type="number" id="cakeStockInput" min="0" step="1" value="6" required />
+                </div>
+              </div>
+
+              <div class="two-col-fields">
+                <div class="form-group">
+                  <label for="cakePriceInput"><span data-i18n="selling_price_req">Selling Price</span> (<span class="currency-sym">₹</span>) *</label>
+                  <input type="number" id="cakePriceInput" min="1" step="0.01" placeholder="680" required />
+                </div>
+                <div class="form-group">
+                  <label for="cakeCostInput"><span data-i18n="cost_unit_req">Cost / Unit</span> (<span class="currency-sym">₹</span>) *</label>
+                  <input type="number" id="cakeCostInput" min="0" step="0.01" placeholder="310" required />
+                </div>
+              </div>
+
+              <div class="live-margin-strip" id="cakeModalMarginStrip">
+                Estimated Profit: <strong>+₹0 (0%)</strong>
+              </div>
+
+              <div class="form-group">
+                <label for="cakeDescInput" data-i18n="short_desc">Short Description</label>
+                <textarea id="cakeDescInput" rows="2" maxlength="400" placeholder="Flavor notes, frosting, weight..." data-i18n-placeholder="desc_placeholder"></textarea>
+              </div>
+
+              <label class="toggle-row">
+                <span data-i18n="available_toggle">Available on Menu</span>
+                <input type="checkbox" id="cakeAvailableToggle" checked />
+                <span class="toggle-pill"></span>
+              </label>
+
+              <p class="form-error hidden" id="cakeFormError"></p>
+
+              <div class="sheet-actions">
+                <button type="button" class="btn-danger-outline hidden" id="deleteCakeBtn" data-i18n="delete_btn">Delete</button>
+                <button type="submit" class="btn-berry-full" id="saveCakeBtn" data-i18n="save_item">Save Item</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Shop Settings & Database Status Modal -->
+        <div class="sheet-backdrop hidden" id="settingsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+          <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+              <h3 id="settingsModalTitle" data-i18n="settings_title">Bakery Settings &amp; DB</h3>
+              <button type="button" class="sheet-close-btn" id="closeSettingsModalBtn" aria-label="Close settings">&times;</button>
+            </div>
+            <form id="settingsForm" class="sheet-form" novalidate>
+              <div class="db-status-card" id="dbStatusCard">
+                <div class="db-status-row">
+                  <span data-i18n="active_db">Active Database</span>
+                  <strong id="dbProviderBadge">SQLite</strong>
+                </div>
+                <div class="db-status-row">
+                  <span data-i18n="image_storage">Image Storage</span>
+                  <strong id="dbStorageBadge">Local Disk</strong>
+                </div>
+                <p class="db-status-note" id="dbStatusNote">Connected &amp; persisting across refreshes.</p>
+              </div>
+
+              <div class="form-group">
+                <label for="settingShopName" data-i18n="bakery_name">Bakery Name</label>
+                <input type="text" id="settingShopName" maxlength="40" required />
+              </div>
+
+              <div class="two-col-fields">
+                <div class="form-group">
+                  <label for="settingLanguage" data-i18n="language_label">Language</label>
+                  <select id="settingLanguage">
+                    <option value="en">English</option>
+                    <option value="mr">मराठी (Marathi)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="settingTheme" data-i18n="theme_label">Appearance</label>
+                  <select id="settingTheme">
+                    <option value="light" data-i18n="theme_light">Cream Light</option>
+                    <option value="dark" data-i18n="theme_dark">Cocoa Dark</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="two-col-fields">
+                <div class="form-group">
+                  <label for="settingCurrency" data-i18n="currency">Currency</label>
+                  <select id="settingCurrency">
+                    <option value="₹">₹ (INR)</option>
+                    <option value="$">$ (USD)</option>
+                    <option value="€">€ (EUR)</option>
+                    <option value="£">£ (GBP)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="settingLowStock" data-i18n="low_stock_alert">Low-Stock Alert &le;</label>
+                  <input type="number" id="settingLowStock" min="1" max="100" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="settingDailyGoal" data-i18n="daily_goal">Daily Revenue Goal</label>
+                <input type="number" id="settingDailyGoal" min="0" step="100" required />
+              </div>
+
+              <p class="form-error hidden" id="settingsFormError"></p>
+              <button type="submit" class="btn-berry-full" id="saveSettingsBtn" data-i18n="save_settings">Save Settings</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
